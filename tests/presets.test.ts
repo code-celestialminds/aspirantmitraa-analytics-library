@@ -5,7 +5,7 @@ import { aspirantMitraaPageTracking } from "../src/presets";
 describe("aspirantMitraaPageTracking preset", () => {
   const cfg = aspirantMitraaPageTracking;
 
-  it("tracks product journeys", () => {
+  it("tracks public product and marketing pages", () => {
     const included = [
       "/",
       "/exams",
@@ -22,12 +22,26 @@ describe("aspirantMitraaPageTracking preset", () => {
       "/results",
       "/results/attempt-1/detail",
       "/results/compare/exam-1",
-      "/dashboard",
-      "/dashboard/my-test-series",
-      "/dashboard/purchases",
-      "/dashboard/results/compare/exam-1",
       "/syllabus/gate-cse",
       "/referral",
+      "/privacy-policy",
+      "/terms-of-service",
+      "/cookie-policy",
+      "/refund-policy",
+      "/editorial-policy",
+      "/about",
+      "/contact",
+      "/our-team",
+      "/career-guidance",
+      "/blog",
+      "/blog/some-post",
+      "/news",
+      "/news/some-article",
+      "/updates",
+      "/update/some-update",
+      "/authors/jane",
+      "/auth/login",
+      "/random-page",
     ];
 
     for (const path of included) {
@@ -60,44 +74,21 @@ describe("aspirantMitraaPageTracking preset", () => {
     }
   });
 
-  it("excludes admin, auth, api, legal, and marketing noise", () => {
+  it("excludes only logged-in dashboard and admin internals", () => {
     const excluded = [
+      "/dashboard",
+      "/dashboard/my-test-series",
+      "/dashboard/purchases",
+      "/dashboard/account",
+      "/dashboard/results/compare/exam-1",
       "/admin",
       "/admin/dashboard",
       "/admin/dashboard/users",
       "/admin/dashboard/pyq/questions",
-      "/auth/login",
-      "/auth/register",
-      "/auth/verify",
-      "/auth/forgot-password",
-      "/api/revalidate",
-      "/privacy-policy",
-      "/terms-of-service",
-      "/cookie-policy",
-      "/refund-policy",
-      "/editorial-policy",
-      "/about",
-      "/contact",
-      "/our-team",
-      "/career-guidance",
-      "/blog",
-      "/blog/some-post",
-      "/news",
-      "/news/some-article",
-      "/updates",
-      "/update/some-update",
-      "/authors/jane",
-      "/sitemap.xml",
-      "/sitemap-blog.xml",
     ];
 
     for (const path of excluded) {
       expect(shouldTrackPath(path, cfg), path).toBe(false);
     }
-  });
-
-  it("does not track unknown one-off paths", () => {
-    expect(shouldTrackPath("/random-page", cfg)).toBe(false);
-    expect(shouldTrackPath("/internal/debug", cfg)).toBe(false);
   });
 });

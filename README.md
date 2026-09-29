@@ -14,7 +14,7 @@ Lightweight first-party client analytics for AspirantMitraa.
 Consumers install directly from the GitHub repo (npm builds `dist` via the `prepare` script):
 
 ```bash
-npm install github:code-celestialminds/aspirantmitraa-analytics#v0.1.0
+npm install git+https://github.com/code-celestialminds/aspirantmitraa-analytics-library.git#0.1.0
 ```
 
 In `package.json`:
@@ -22,7 +22,7 @@ In `package.json`:
 ```json
 {
   "dependencies": {
-    "@aspirantmitraa/analytics": "github:code-celestialminds/aspirantmitraa-analytics#v0.1.0"
+    "@aspirantmitraa/analytics": "git+https://github.com/code-celestialminds/aspirantmitraa-analytics-library.git#0.1.0"
   }
 }
 ```
@@ -36,7 +36,7 @@ From `aspirantmitraa-analytics/`:
 git init
 git add .
 git commit -m "chore: initial @aspirantmitraa/analytics package"
-gh repo create code-celestialminds/aspirantmitraa-analytics --private --source=. --remote=origin --push
+gh repo create code-celestialminds/aspirantmitraa-analytics-library --private --source=. --remote=origin --push
 
 # 2. Tag a version (pin installs to this tag)
 git tag v0.1.0
@@ -72,7 +72,7 @@ npm install
 For HTTPS git installs with a PAT:
 
 ```json
-"@aspirantmitraa/analytics": "git+https://<TOKEN>@github.com/code-celestialminds/aspirantmitraa-analytics.git#v0.1.0"
+"@aspirantmitraa/analytics": "git+https://<TOKEN>@github.com/code-celestialminds/aspirantmitraa-analytics-library.git#0.1.0"
 ```
 
 Prefer SSH in `~/.gitconfig` / deploy keys instead of committing tokens.
@@ -132,9 +132,9 @@ Use the built-in preset for the current frontend:
 import { aspirantMitraaPageTracking } from "@aspirantmitraa/analytics";
 ```
 
-| Include (product journeys) | Exclude (noise) |
-|----------------------------|-----------------|
-| `/`, `/exams/**`, `/pyq/**`, `/test-series/**`, `/my-test-series/**`, `/exam/**`, `/results/**`, `/dashboard/**`, `/syllabus/**`, `/*-rank-predictor*`, `/*-college-predictor*`, `/referral` | `/admin/**`, `/auth/**`, `/api/**`, `/sitemap*`, legal pages, `/blog/**`, `/news/**`, `/about`, `/contact`, … |
+| Include | Exclude |
+|---------|---------|
+| All public routes (`/**`) — product, predictors, legal, blog, news, about, auth pages, etc. | `/dashboard/**` (logged-in learner dashboard), `/admin/**` (internal admin) |
 
 Call `analytics.page()` yourself on SPA navigations (Next.js App Router example in [`examples/nextjs`](./examples/nextjs)).
 

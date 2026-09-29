@@ -1,12 +1,13 @@
 # Next.js integration example
 
-Page tracking uses `aspirantMitraaPageTracking`, aligned with `aspirantmitraa-frontend-ts` routes.
+Page tracking uses `aspirantMitraaPageTracking`.
 
 ### Tracked
-Home, exams, PYQ, test series, exam taking, results, dashboard, syllabus, predictors, referral.
+All public pages: home, exams, PYQ, test series, predictors, legal, blog/news, about/contact, auth screens, etc.
 
 ### Not tracked
-Admin, auth, API/sitemaps, legal, blog/news/updates/authors, about/contact/team.
+- `/dashboard/**` — logged-in learner dashboard
+- `/admin/**` — internal admin dashboard
 
 1. Install the package (path or registry).
 2. Copy [`AnalyticsProvider.tsx`](./AnalyticsProvider.tsx) into your app.
