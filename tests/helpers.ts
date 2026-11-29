@@ -11,6 +11,9 @@ export function clearAnalyticsStorage(): void {
     localStorage.removeItem(STORAGE_KEYS.session);
     localStorage.removeItem(STORAGE_KEYS.attribution);
   }
+  if (typeof sessionStorage !== "undefined") {
+    sessionStorage.removeItem(STORAGE_KEYS.sessionAttribution);
+  }
 }
 
 export function installBeaconMock(returnValue = true) {
@@ -47,6 +50,12 @@ export function setupAnalyticsTestHooks(): void {
   beforeEach(() => {
     clearAnalyticsStorage();
     vi.restoreAllMocks();
+    if (typeof navigator !== "undefined") {
+      Object.defineProperty(navigator, "webdriver", {
+        configurable: true,
+        get: () => false,
+      });
+    }
   });
 
   afterEach(() => {

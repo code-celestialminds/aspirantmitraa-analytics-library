@@ -5,6 +5,24 @@ export const STORAGE_KEYS = {
   anonymousId: "am_analytics_anonymous_id",
   session: "am_analytics_session",
   attribution: "am_analytics_attribution",
+  sessionAttribution: "am_analytics_session_attribution",
+} as const;
+
+/** Canonical high-signal product events for consistent reporting. */
+export const ANALYTICS_EVENTS = {
+  PAGE_VIEW: "PAGE_VIEW",
+  SIGNUP_COMPLETED: "SIGNUP_COMPLETED",
+  LOGIN_SUCCESS: "LOGIN_SUCCESS",
+  FREE_MOCK_START: "FREE_MOCK_START",
+  FREE_MOCK_SUBMIT: "FREE_MOCK_SUBMIT",
+  EXAM_START: "EXAM_START",
+  EXAM_SUBMIT: "EXAM_SUBMIT",
+  PREDICTOR_SUBMIT: "PREDICTOR_SUBMIT",
+  PYQ_PRACTICE: "PYQ_PRACTICE",
+  TEST_SERIES_VIEW: "TEST_SERIES_VIEW",
+  PURCHASE_INITIATED: "PURCHASE_INITIATED",
+  PURCHASE_SUCCESS: "PURCHASE_SUCCESS",
+  CTA_CLICK: "CTA_CLICK",
 } as const;
 
 /** Default session inactivity timeout: 30 minutes. */

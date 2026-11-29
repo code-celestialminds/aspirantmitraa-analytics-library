@@ -1,4 +1,5 @@
 import { getAttributionSnapshot } from "./attribution";
+import { isLikelyBot } from "./bot";
 import { DEFAULT_SESSION_TIMEOUT_MS } from "./constants";
 import { getEnvironmentContext, getPageContext } from "./context";
 import {
@@ -24,16 +25,21 @@ export function createAnalytics(options: AnalyticsOptions): AnalyticsClient {
   let endpoint = options.endpoint;
   let sessionTimeoutMs = options.sessionTimeoutMs ?? DEFAULT_SESSION_TIMEOUT_MS;
   let pageTracking: PageTrackingConfig | undefined = options.pageTracking;
+  let ignoreBots = options.ignoreBots ?? true;
 
   let userId: string | undefined;
   let bootstrapped = false;
 
+  function shouldIgnoreClient(): boolean {
+    return ignoreBots && isLikelyBot();
+  }
+
   function bootstrap(): void {
-    if (bootstrapped || !isBrowser()) return;
+    if (bootstrapped || !isBrowser() || shouldIgnoreClient()) return;
     bootstrapped = true;
     getOrCreateAnonymousId();
-    getOrCreateSessionId(sessionTimeoutMs);
-    getAttributionSnapshot();
+    const sessionId = getOrCreateSessionId(sessionTimeoutMs);
+    getAttributionSnapshot(sessionId);
   }
 
   function buildEvent(
@@ -41,7 +47,7 @@ export function createAnalytics(options: AnalyticsOptions): AnalyticsClient {
     properties?: Record<string, unknown>,
     pageOverrides?: { path?: string; url?: string; title?: string },
   ): AnalyticsEvent | null {
-    if (!isBrowser()) return null;
+    if (!isBrowser() || shouldIgnoreClient()) return null;
     if (!eventName || typeof eventName !== "string") return null;
 
     bootstrap();
@@ -49,7 +55,7 @@ export function createAnalytics(options: AnalyticsOptions): AnalyticsClient {
     const anonymousId = getOrCreateAnonymousId();
     const sessionId = touchSession(sessionTimeoutMs);
     const page = getPageContext(pageOverrides);
-    const attribution = getAttributionSnapshot();
+    const attribution = getAttributionSnapshot(sessionId);
     const context = getEnvironmentContext();
     const sanitized = sanitizeProperties(properties);
 
@@ -95,6 +101,9 @@ export function createAnalytics(options: AnalyticsOptions): AnalyticsClient {
         }
         if (partial?.pageTracking !== undefined) {
           pageTracking = partial.pageTracking;
+        }
+        if (partial?.ignoreBots !== undefined) {
+          ignoreBots = partial.ignoreBots;
         }
         bootstrap();
       } catch {

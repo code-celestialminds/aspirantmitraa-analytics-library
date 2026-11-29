@@ -1,5 +1,11 @@
 import { ID_PREFIX, STORAGE_KEYS } from "./constants";
-import { isBrowser, storageGet, storageRemove, storageSet } from "./storage";
+import {
+  isBrowser,
+  sessionRemove,
+  storageGet,
+  storageRemove,
+  storageSet,
+} from "./storage";
 import type { SessionState } from "./types";
 
 function randomId(prefix: string): string {
@@ -78,4 +84,5 @@ export function rotateSession(): string {
 
 export function clearSessionStorage(): void {
   storageRemove(STORAGE_KEYS.session);
+  sessionRemove(STORAGE_KEYS.sessionAttribution);
 }

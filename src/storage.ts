@@ -52,6 +52,54 @@ export function storageRemove(key: string): void {
   }
 }
 
+function canUseSessionStorage(): boolean {
+  if (!isBrowser()) return false;
+  try {
+    const key = "__am_analytics_sess_test__";
+    window.sessionStorage.setItem(key, "1");
+    window.sessionStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function sessionGet(key: string): string | null {
+  if (!isBrowser()) return null;
+  try {
+    if (canUseSessionStorage()) {
+      return window.sessionStorage.getItem(key);
+    }
+  } catch {
+    // fall through to memory
+  }
+  return memoryStore.get(`session:${key}`) ?? null;
+}
+
+export function sessionSet(key: string, value: string): void {
+  if (!isBrowser()) return;
+  memoryStore.set(`session:${key}`, value);
+  try {
+    if (canUseSessionStorage()) {
+      window.sessionStorage.setItem(key, value);
+    }
+  } catch {
+    // memory already set
+  }
+}
+
+export function sessionRemove(key: string): void {
+  if (!isBrowser()) return;
+  memoryStore.delete(`session:${key}`);
+  try {
+    if (canUseSessionStorage()) {
+      window.sessionStorage.removeItem(key);
+    }
+  } catch {
+    // ignore
+  }
+}
+
 /** Test helper: clear in-memory fallback store. */
 export function clearMemoryStorage(): void {
   memoryStore.clear();

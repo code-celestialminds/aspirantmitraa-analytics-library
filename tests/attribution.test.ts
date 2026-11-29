@@ -87,4 +87,76 @@ describe("attribution", () => {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEYS.attribution)!);
     expect(stored.firstSource).toBe("first");
   });
+
+  it("classifies AI referrals even when utm_medium is omitted", async () => {
+    window.history.replaceState({}, "", "/jee?utm_source=chatgpt.com");
+    Object.defineProperty(document, "referrer", {
+      configurable: true,
+      get: () => "",
+    });
+
+    const sendBeacon = installBeaconMock();
+    const a = createAnalytics({ endpoint: ENDPOINT });
+    a.track("LANDING");
+
+    const payload = JSON.parse(await readBeaconPayloadAsync(sendBeacon));
+    expect(payload.attribution.firstSource).toBe("chatgpt.com");
+    expect(payload.attribution.firstMedium).toBe("ai");
+    expect(payload.attribution.currentSource).toBe("chatgpt.com");
+    expect(payload.attribution.currentMedium).toBe("ai");
+  });
+
+  it("distinguishes gemini.google.com as AI rather than google organic", async () => {
+    window.history.replaceState({}, "", "/jee");
+    Object.defineProperty(document, "referrer", {
+      configurable: true,
+      get: () => "https://gemini.google.com/",
+    });
+
+    const sendBeacon = installBeaconMock();
+    const a = createAnalytics({ endpoint: ENDPOINT });
+    a.track("LANDING");
+
+    const payload = JSON.parse(await readBeaconPayloadAsync(sendBeacon));
+    expect(payload.attribution.firstSource).toBe("gemini.google.com");
+    expect(payload.attribution.firstMedium).toBe("ai");
+  });
+
+  it("persists session attribution across internal navigation", async () => {
+    window.history.replaceState({}, "", "/?utm_source=perplexity.ai");
+    Object.defineProperty(document, "referrer", {
+      configurable: true,
+      get: () => "",
+    });
+
+    const sendBeacon = installBeaconMock();
+    const a = createAnalytics({
+      endpoint: ENDPOINT,
+      pageTracking: { enabled: true, include: ["/**"] },
+    });
+    a.page({ path: "/" });
+
+    window.history.replaceState({}, "", "/free-mocks");
+    a.page({ path: "/free-mocks" });
+
+    const second = JSON.parse(await readBeaconPayloadAsync(sendBeacon, 1));
+    expect(second.attribution.currentSource).toBe("perplexity.ai");
+    expect(second.attribution.currentMedium).toBe("ai");
+  });
+
+  it("normalizes social, search, and paid click ids", async () => {
+    window.history.replaceState({}, "", "/test-series?gclid=abc123");
+    Object.defineProperty(document, "referrer", {
+      configurable: true,
+      get: () => "",
+    });
+
+    const sendBeacon = installBeaconMock();
+    const a = createAnalytics({ endpoint: ENDPOINT });
+    a.track("LANDING");
+
+    const payload = JSON.parse(await readBeaconPayloadAsync(sendBeacon));
+    expect(payload.attribution.firstSource).toBe("google");
+    expect(payload.attribution.firstMedium).toBe("cpc");
+  });
 });

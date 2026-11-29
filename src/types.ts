@@ -11,6 +11,8 @@ export interface AnalyticsOptions {
   /** Session inactivity timeout in ms. Default: 30 minutes. */
   sessionTimeoutMs?: number;
   pageTracking?: PageTrackingConfig;
+  /** Skip emitting events when automated/bot browser signals are detected. Default: true. */
+  ignoreBots?: boolean;
 }
 
 export interface PageContext {
